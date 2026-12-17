@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<!-- base-design: surface = document. Primary action: copy a command. Decisions: intro + contents up top, plain sections (no nesting), one OS switch for the whole setup section, folds only for long copy blocks. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
+<title>Agent setup for the team</title>
+<meta name="claude:search" content="A step-by-step setup guide for a developer team working with GitHub Copilot agents. It explains how to set up your computer on Mac, Windows or Linux, how to pick model, effort, modes and permissions, the steps from a Jira ticket to a pull request, Copilot's built-in commands, and how to set up a project with context files and skills. Light page with an operating system switch and copy buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f7f7f7,#171717);--panel:light-dark(#fff,#1f1f1f);--offset:light-dark(#ededed,#262626);
+  --fg:light-dark(#171717,#ededed);--fg-2:light-dark(#6f6f71,#9e9ea1);--fg-3:light-dark(#7c7c7f,#8a8a8d);
+  --line:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.08));--line-2:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.16));
+  --accent:#ffd426;--link:light-dark(#0055ff,#ffd426);--code:light-dark(#f2f2f2,#262626);--term:light-dark(#171717,#0f0f0f);
+  --ease:cubic-bezier(.4,0,.2,1);--f:"Inter Tight",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 64px}
+h1,h2,h3{font-family:var(--f);letter-spacing:-.005em;margin:0}
+h1{font-weight:700;font-size:clamp(36px,6vw,56px);line-height:1.05}
+h2{font-weight:600;font-size:clamp(26px,3.6vw,34px);line-height:1.15}
+h3{font-weight:600;font-size:22px;line-height:28px;margin-top:12px}
+h4{font:600 17px/23px var(--f);margin:0}
+p{margin:0}
+.muted{color:var(--fg-2)}
+.meta{font:500 12px/16px var(--f);letter-spacing:.05em;text-transform:uppercase;color:var(--fg-3)}
+.lede{font-size:19px;line-height:28px;color:var(--fg-2);max-width:60ch}
+.small{font-size:15px;line-height:22px;color:var(--fg-2)}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--fg);outline-offset:2px;box-shadow:0 0 0 5px rgba(255,212,38,.45)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero{padding:56px 0 32px;display:flex;flex-direction:column;gap:18px}
+.toc{background:var(--panel);border-radius:16px;padding:8px}
+.toc a{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;text-decoration:none;color:var(--fg);min-height:52px}
+.toc a:hover{background:var(--offset)}
+.toc .n{width:28px;height:28px;border-radius:9px;background:var(--offset);display:grid;place-items:center;font:600 14px/1 var(--f);flex:none}
+.toc .t{font:500 16px/22px var(--f)}
+.toc .d{font-size:14px;color:var(--fg-2);margin-left:auto;text-align:right}
+@media(max-width:560px){.toc .d{display:none}}
+</style>
+<header class="hero">
+  <div class="meta">Team guide, GitHub Copilot</div>
+  <h1><span class="muted">Let the agent do the busy work.</span> You review and decide.</h1>
+  <p class="lede">An AI agent in VS Code or your terminal can read a Jira ticket, plan the change, write the code, run tests and open the PR. Follow this page top to bottom and you'll have the same setup as the rest of the team. About 15 minutes.</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#setup"><span class="n">1</span><span class="t">Set up your computer</span><span class="d">Install what you need</span></a>
+    <a href="#settings"><span class="n">2</span><span class="t">Model, effort, modes, permissions</span><span class="d">What to pick and when</span></a>
+    <a href="#loop"><span class="n">3</span><span class="t">Ticket to pull request</span><span class="d">Prompts to copy</span></a>
+    <a href="#commands"><span class="n">4</span><span class="t">Copilot's built-in commands</span><span class="d">Type / to use them</span></a>
+    <a href="#project"><span class="n">5</span><span class="t">Set up your project</span><span class="d">Context files and skills</span></a>
+    <a href="#help"><span class="n">?</span><span class="t">Stuck?</span><span class="d">Common fixes</span></a>
+  </nav>
+</header>
+
+<style>
+details.sec{border-top:1px solid var(--line)}
+.secbody{display:flex;flex-direction:column;gap:16px;padding:0 0 40px}
+.sh{display:flex;align-items:center;gap:14px;list-style:none;cursor:pointer;padding:32px 0 20px}
+.sh::-webkit-details-marker{display:none}
+.sh h2{flex:1}
+.sh .chev{width:24px;height:24px}
+.sh .n{width:36px;height:36px;border-radius:11px;background:var(--panel);display:grid;place-items:center;font:600 16px/1 var(--f);flex:none}
+.step{background:var(--panel);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.step .head{display:flex;flex-direction:column;gap:2px}
+.step .head span{font-size:14px;line-height:20px;color:var(--fg-2)}
+.term{position:relative;background:var(--term);color:#ededed;border-radius:12px;padding:14px 16px;padding-right:84px;font:14px/22px ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .c{color:#8a8a8d}
+.copy{position:absolute;top:8px;right:8px;border:0;background:#2e2e2e;color:#ededed;font:500 13px/18px var(--f);padding:8px 12px;border-radius:9px;cursor:pointer;min-height:36px}
+.copy:active{transform:scale(.96)}
+.tabs{display:inline-flex;background:var(--offset);border-radius:12px;padding:4px;gap:4px;align-self:flex-start;position:sticky;top:12px;z-index:3;box-shadow:0 0 0 6px var(--bg)}
+.tabs button{border:0;background:transparent;color:var(--fg-2);font:500 15px/20px var(--f);padding:8px 16px;border-radius:9px;min-height:40px;cursor:pointer;touch-action:manipulation}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+[data-os-panel]{display:none}
+body[data-os=mac] [data-os-panel=mac],body[data-os=win] [data-os-panel=win],body[data-os=linux] [data-os-panel=linux]{display:block}
+.check{font-size:14px;line-height:20px;color:var(--fg-2)}
+.check b{color:var(--fg);font-weight:500}
+.tip{background:var(--offset);border-radius:12px;padding:10px 14px;font-size:15px;line-height:22px;color:var(--fg-2)}
+</style>
+
+<details class="sec" id="setup" open>
+  <summary class="sh"><span class="n">1</span><h2>Set up your computer</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="secbody">
+  <p class="small">Pick your computer, then go top to bottom. Copy each block into a terminal. On Windows you can also use WSL, then pick Linux. Already have something? Skip it.</p>
+  <div class="tabs" role="tablist" aria-label="Your computer"><button data-os="mac">Mac</button><button data-os="win">Windows</button><button data-os="linux">Linux / WSL</button></div>
+
+  <div class="step">
+    <div class="head"><h4>1. Pick where you work</h4><span>Same agent in all three. Install the one you like, or more</span></div>
+    <div class="cards">
+      <div class="card r" style="background:var(--offset)"><div class="k">VS Code <span class="rec">Recommended</span></div><p>Your editor, Copilot built in. <a href="https://code.visualstudio.com/download">Download</a></p></div>
+      <div class="card" style="background:var(--offset)"><div class="k">GitHub Copilot app</div><p>A desktop app just for agent work. <a href="https://github.com/github/app/releases/latest">Download</a></p></div>
+      <div class="card" style="background:var(--offset)"><div class="k">Terminal</div><p>Copilot in your terminal. Install it in step 4.</p></div>
+    </div>
+    <p class="check">Sign in with your IKEA GitHub account when it asks.</p>
+  </div>
+
+  <div class="step">
+    <div class="head"><h4>2. Node.js</h4><span>Needed to install skills, and Copilot on Linux</span></div>
+    <div class="term" data-os-panel="mac">brew install node</div>
+    <div class="term" data-os-panel="win">winget install OpenJS.NodeJS.LTS</div>
+    <div class="term" data-os-panel="linux">sudo apt install nodejs npm</div>
+    <p class="check"><b>Check:</b> <code>node -v</code> shows a version. Already have it? Skip this.</p>
+  </div>
+
+  <div class="step">
+    <div class="head"><h4>3. GitHub CLI</h4><span>Lets the agent create branches and pull requests for you</span></div>
+    <div class="term" data-os-panel="mac">brew install gh
+gh auth login</div>
+    <div class="term" data-os-panel="win">winget install --id GitHub.cli
+gh auth login</div>
+    <div class="term" data-os-panel="linux">sudo apt install gh
+gh auth login</div>
+    <p class="check"><b>Check:</b> <code>gh auth status</code> says "Logged in".</p>
+  </div>
+
+  <div class="step">
+    <div class="head"><h4>4. Copilot in the terminal</h4><span>Needed for step 5, even if you work in VS Code</span></div>
+    <div class="term" data-os-panel="mac">brew install copilot-cli
+copilot</div>
+    <div class="term" data-os-panel="win">winget install GitHub.Copilot
+copilot</div>
+    <div class="term" data-os-panel="linux">npm install -g @github/copilot
+copilot</div>
+    <p class="check"><b>Check:</b> <code>copilot</code> opens a chat after you log in. Run <code>copilot update</code> now and then for new features.</p>
+  </div>
+
+  <div class="step">
+    <div class="head"><h4>5. Connect Jira</h4><span>So the agent can read tickets, comments and epics</span></div>
+    <div class="term">copilot mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp</div>
+    <p class="check"><b>Check:</b> start <code>copilot</code>, type <code>/mcp</code>, sign in to Atlassian. VS Code and the Copilot app pick it up too.</p>
+  </div>
+
+  <div class="step">
+    <div class="head"><h4>6. Starter skills</h4><span>Optional. One line installs all 3</span></div>
+    <div class="term">npx skills add https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me -g -y &amp;&amp; npx skills add https://github.com/anthropics/skills --skill skill-creator -g -y &amp;&amp; npx skills add https://github.com/vercel-labs/skills --skill find-skills -g -y</div>
+    <p class="check">Installs grill-me, skill-creator and find-skills. What skills are: section 5.</p>
+  </div>
+  </div>
+</details>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 12px/16px var(--f);letter-spacing:.05em;text-transform:uppercase;color:var(--fg-3)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:500}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.card{background:var(--panel);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.card .k{font:600 16px/22px var(--f)}
+.card p{font-size:15px;line-height:22px;color:var(--fg-2)}
+tr.r td{background:light-dark(#fff8d6,#2e2a14)}
+.rec{display:inline-block;background:var(--accent);color:#171717;font:600 11px/16px var(--f);letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.card.r{box-shadow:inset 0 0 0 2px var(--accent)}
+.bar{height:6px;border-radius:999px;background:var(--offset);overflow:hidden}.bar i{display:block;height:100%;background:var(--fg)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;white-space:normal;color:var(--fg-3);font-weight:400}}
+</style>
+
+<details class="sec" id="settings" open>
+  <summary class="sh"><span class="n">2</span><h2>Model, effort, modes, permissions</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="secbody">
+  <p class="small">You set these in the Copilot chat box. The defaults are fine to start.</p>
+  <h3>Agent, not Ask</h3>
+  <p class="small">Agent changes files and runs commands for you. Ask only answers questions. Pick Agent.</p>
+
+  <h3>Model</h3>
+  <p class="small">The AI doing the work. Bigger ones are smarter, slower and cost more. Pick any provider you like.</p>
+  <table class="stack">
+    <thead><tr><th>You want to</th><th>Claude</th><th>GPT</th><th>Gemini</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr><td>Not choose at all</td><td colspan="3">Auto (Copilot Fusion) picks for you</td><td>It decides</td></tr>
+      <tr class="r"><td>Work on a normal ticket <span class="rec">Recommended</span></td><td>Sonnet 5.5</td><td>GPT-6.2 Sol</td><td>Gemini 3.8 Flash</td><td>Medium</td></tr>
+      <tr><td>Plan, hard bug, long task</td><td>Opus 5.5</td><td>GPT-6.3 Astra</td><td>Gemini 4 Argon</td><td>Medium, High if it missed</td></tr>
+      <tr><td>Find files, explain code</td><td>Haiku 5.5</td><td>GPT-6 Luna</td><td>Gemini 3.8 Flash</td><td>Low</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Effort</h3>
+  <p class="small">How long it thinks before it answers. More is not always better.</p>
+  <div class="cards">
+    <div class="card"><div class="k">Low</div><div class="bar"><i style="width:25%"></i></div><p>Quick lookups.</p></div>
+    <div class="card r"><div class="k">Medium <span class="rec">Recommended</span></div><div class="bar"><i style="width:50%"></i></div><p>Use this 90% of the time.</p></div>
+    <div class="card"><div class="k">High</div><div class="bar"><i style="width:85%"></i></div><p>Hard problems only. Overthinks easy ones and costs more.</p></div>
+  </div>
+
+  <h3>Mode</h3>
+  <p class="small">How much it checks in with you while it works. In the terminal, switch with <code>Shift+Tab</code>.</p>
+  <table class="stack">
+    <thead><tr><th>Mode</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr class="r"><td>Interactive <span class="rec">Recommended</span></td><td>Works and asks you as it goes.</td></tr>
+      <tr><td>Plan</td><td>Only makes a plan and asks questions. Changes no code.</td></tr>
+      <tr><td>Autopilot</td><td>Works on its own until done.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Permissions</h3>
+  <p class="small">What it may do without asking you first, like running a command.</p>
+  <table class="stack">
+    <thead><tr><th>Setting</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>Asks every time</td><td>Your first few sessions</td></tr>
+      <tr class="r"><td>Asks only for risky things <span class="rec">Recommended</span></td><td>Day to day</td></tr>
+      <tr><td>Never asks</td><td>Only inside a container</td></tr>
+    </tbody>
+  </table>
+  </div>
+</details>
+
+<style>
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.flow span{background:var(--panel);border-radius:999px;padding:8px 14px;font:500 14px/20px var(--f)}
+.flow b{color:var(--fg-3);font-weight:400}
+</style>
+
+<details class="sec" id="loop" open>
+  <summary class="sh"><span class="n">3</span><h2>Ticket to pull request</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="secbody">
+  <div class="step">
+    <div class="head"><h4>0. Start a new session</h4><span>One ticket, one fresh chat</span></div>
+    <p class="check">In VS Code: open your repo and start a new Copilot chat. In the terminal: go to your repo folder and run <code>copilot</code>. Either works.</p>
+  </div>
+  <div class="step">
+    <div class="head"><h4>1. Read the ticket</h4><span>Check it gets the goal before any code</span></div>
+    <div class="term">Read this ticket: &lt;Jira link&gt;. Include the epic, linked issues and all comments.
+Tell me what needs to be achieved, the acceptance criteria and open questions.
+Don't write code yet.</div>
+    <p class="tip">Wrong or vague? Type <code>/grill-me</code> and answer its questions.</p>
+  </div>
+  <div class="step">
+    <div class="head"><h4>2. Plan</h4><span>Fresh branch, plan saved to a file</span></div>
+    <div class="term">Pull the latest main and create a branch for this ticket.
+Write a plan to plans/&lt;TICKET-KEY&gt;.md. Don't change code yet.</div>
+  </div>
+  <div class="step">
+    <div class="head"><h4>3. Build</h4><span>Code, tests, commits</span></div>
+    <div class="term">Implement the plan. Run the tests after each step. Commit as you go.</div>
+  </div>
+  <div class="step">
+    <div class="head"><h4>4. Open the PR</h4><span>The agent does it for you</span></div>
+    <div class="term">Push the branch and open a PR.
+In the PR: what changed, why, how it was tested, the Jira link, and which parts an AI agent wrote.</div>
+  </div>
+  <div class="step">
+    <div class="head"><h4>5. Review</h4><span>A second look by an agent that hasn't seen the work</span></div>
+    <div class="term">Start a new agent that hasn't seen this work and let it review the PR. List real problems only.</div>
+    <p class="check">Or type <code>/review</code>. Then a teammate reviews as usual.</p>
+  </div>
+  <p class="tip">You own the PR, whoever wrote the code.</p>
+  </div>
+</details>
+
+<details class="sec" id="commands" open>
+  <summary class="sh"><span class="n">4</span><h2>Copilot's built-in commands</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="secbody">
+  <p class="small">Ready-made shortcuts. Type <code>/</code> to see them. Full lists: <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#slash-commands-in-the-interactive-interface">terminal</a> and <a href="https://docs.github.com/en/copilot/reference/chat-cheat-sheet?tool=vscode">VS Code chat</a>.</p>
+  <h3>In the terminal (<code>copilot</code>)</h3>
+  <table class="stack">
+    <thead><tr><th>Type</th><th>It does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/model</code></td><td>Change model and effort</td></tr>
+      <tr><td><code>/plan</code></td><td>Make a plan before any code</td></tr>
+      <tr><td><code>/review</code></td><td>Review your changes</td></tr>
+      <tr><td><code>/security-review</code></td><td>Look for security problems in your changes</td></tr>
+      <tr><td><code>/diff</code></td><td>Show what the agent changed</td></tr>
+      <tr><td><code>/pr</code></td><td>Create, check or fix a pull request</td></tr>
+      <tr><td><code>/delegate</code></td><td>Hand the task to GitHub. It keeps working with your laptop closed and sends you a PR.</td></tr>
+      <tr><td><code>/mcp</code></td><td>Check the Jira connection</td></tr>
+      <tr><td><code>/permissions</code></td><td>Change what it may do without asking</td></tr>
+      <tr><td><code>/skills</code></td><td>See your skills</td></tr>
+          </tbody>
+  </table>
+  <h3>In VS Code chat</h3>
+  <p class="small"><code>/explain</code>, <code>/fix</code> and <code>/tests</code> work on the code you've selected.</p>
+  <p class="small">Missing one? Run <code>copilot update</code>. Want your own? Those are skills, see section 5.</p>
+  </div>
+</details>
+
+<style>
+.chev{width:20px;height:20px;flex:none;stroke:var(--fg-2);fill:none;stroke-width:1.44;stroke-linecap:round;transition:transform .2s var(--ease)}
+details[open]>summary .chev{transform:rotate(180deg)}
+.prose p{font-size:16px;line-height:26px;color:var(--fg-2);max-width:68ch}
+.prose p b{color:var(--fg);font-weight:600}
+.prose h3{margin-top:28px}
+.prose h4{margin-top:12px}
+.prose .term{max-width:100%}
+details.copyblock{background:var(--panel);border-radius:16px}
+details.copyblock>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px;min-height:56px}
+details.copyblock>summary::-webkit-details-marker{display:none}
+details.copyblock>summary .t{flex:1;display:flex;flex-direction:column}
+details.copyblock>summary .t b{font:600 17px/23px var(--f)}
+details.copyblock>summary .t span{font-size:14px;line-height:20px;color:var(--fg-2)}
+details.copyblock .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px}
+.chev{width:20px;height:20px;flex:none;stroke:var(--fg-2);fill:none;stroke-width:1.44;stroke-linecap:round;transition:transform .2s var(--ease)}
+details[open]>summary .chev{transform:rotate(180deg)}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:680px){.path{grid-template-columns:1fr}}
+</style>
+
+<details class="sec" id="project" open>
+  <summary class="sh"><span class="n">5</span><h2>Set up your project</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="secbody prose">
+    <p>Two things make the agent good in your repo.</p>
+    <p><b>Context files</b> tell it what your project is.<br><b>Skills</b> tell it how your team does a task.</p>
+
+    <h3>Context files</h3>
+    <p>The agent reads <code>AGENTS.md</code> in your repo before every task.</p>
+    <p>It explains what the project is, the words your team uses, and how the parts fit together. The better it is, the fewer wrong guesses.</p>
+
+    <h4>Create them</h4>
+    <p><b>Quick way:</b> start a new session and paste this.</p>
+    <div class="term">Help me set up context files for this repo. Read the code, then ask me about anything you can't find.</div>
+    <p><b>Thorough way</b> <span class="rec">Recommended</span><b>:</b> use the <a href="https://github.com/Inter-IKEA-Digital/octo-ai/pull/32">context builder skill</a>.<br>It reads the repo, Jira and Confluence, asks the team questions, writes the files and opens a PR.</p>
+
+    <h4>Keep them fresh</h4>
+    <p>Agent used the wrong file, term or pattern? Add the missing fact in the same PR.</p>
+    <p>Once a month, the context builder's audit reads recent commits and opens a PR with updates. You just review it.</p>
+
+    <h4>Blocks to add</h4>
+    <p>Paste these into <code>AGENTS.md</code>. Change the parts in &lt; &gt;.</p>
+  <details class="copyblock">
+    <summary><span class="t"><b>GitHub</b><span>Branches, PRs, commits</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="in"><div class="term">## GitHub
+- Use the gh CLI for all GitHub work. Don't send me to the browser.
+- Never push to main or master. Always work on a branch.
+- Before a new task: pull the latest main, then branch.
+- Branch name: &lt;type&gt;/&lt;TICKET-KEY&gt;-&lt;short-name&gt;
+- PR body: what changed, why, how tested, Jira link, which parts AI wrote.
+- Commit messages start with feat:, fix:, chore:, docs:, refactor: or test:</div></div>
+  </details>
+  <details class="copyblock">
+    <summary><span class="t"><b>Jira</b><span>How to read tickets and search</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="in"><div class="term">## Jira
+- Use the Atlassian connection for anything in Jira or Confluence. Don't ask me to paste tickets.
+- Search Jira when I mention a ticket, bug or feature you don't know.
+
+When I give you a ticket, read all of it before any code:
+1. The ticket: summary, description, acceptance criteria, status
+2. All comments (decisions often live there)
+3. The parent epic and the other tickets in it
+4. Linked issues and subtasks
+Then tell me what needs to be achieved and what's unclear. Ask before you start if unsure.
+
+Searching:
+- Open tickets: project = &lt;KEY&gt; AND statusCategory != Done ORDER BY updated DESC
+- Mine: assignee = currentUser() AND statusCategory != Done
+- By text: project = &lt;KEY&gt; AND text ~ "&lt;words&gt;"
+
+Read only. Ask me before you comment, change status or create a ticket.</div></div>
+  </details>
+  <details class="copyblock">
+    <summary><span class="t"><b>Reviews</b><span>Point it to your team's rules</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="in"><div class="term">## Reviews
+When asked to review, follow docs/review.md.</div><p class="check">Write your rules in <code>docs/review.md</code>: naming, no duplicated code, style. Then <code>/review</code> follows them.</p></div>
+  </details>
+
+    <h3>Skills</h3>
+    <p>A skill is a short instruction file that teaches the agent one job your way.</p>
+    <p>For example "write our kind of PR description". You run it by typing <code>/</code> and its name.</p>
+
+    <h4>Add a skill someone made</h4>
+    <div class="term">npx skills add &lt;GitHub link to the skill&gt;</div>
+    <p>Find skills on <a href="https://skills.sh">skills.sh</a>, or search with <code>npx skills find &lt;words&gt;</code>.</p>
+    <p>It asks where to put it:<br><b>Project</b> <span class="rec">Recommended</span>: in the repo's <code>.agents/skills/</code>. The whole team gets it.<br><b>Global</b>: in <code>~/.agents/skills/</code>. Just you, in every project.</p>
+    <p>Skills don't update by themselves. Run <code>npx skills update</code> now and then.</p>
+
+    <h4>Make your own</h4>
+    <p>Let the agent write it with you. Start a new session and type:</p>
+    <div class="term">/grill-me I want a skill that &lt;does what&gt;. Ask me what you need to know.</div>
+    <p>Answer its questions. When it understands, say:</p>
+    <div class="term">Create the skill in .agents/skills/. Then test it with 3 real questions.</div>
+    <p>To share it, commit the folder and open a PR.</p>
+  <details class="copyblock">
+    <summary><span class="t"><b>What a skill file looks like</b><span>One folder, one file</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="in"><div class="term"><span class="c"># .agents/skills/pr-description/SKILL.md</span>
+---
+name: pr-description
+description: Write a PR description. Use when opening or updating a pull request.
+---
+Write the PR body with 4 short parts:
+1. What changed (2-3 bullets)
+2. Why (link the Jira ticket)
+3. How it was tested (1 line)
+4. What the reviewer should check</div><p class="check"><b>name</b> is what you type after <code>/</code>.<br><b>description</b> tells the agent when to use it. Start it with "Use when…".<br>Below that, write the steps like you would for a new teammate.</p></div>
+  </details>
+  <details class="copyblock">
+    <summary><span class="t"><b>Good ones to start with</b><span>5 skills</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="in"><table class="stack"><thead><tr><th>Skill</th><th>Why</th></tr></thead><tbody><tr><td>grill-me</td><td>Asks you questions until the task is clear</td></tr><tr><td>grill-with-docs</td><td>Same, and writes down terms and decisions in the repo</td></tr><tr><td>skill-creator</td><td>Helps you write new skills</td></tr><tr><td>find-skills</td><td>Finds a skill when you need one</td></tr><tr><td>tdd</td><td>Writes the test first, then the code, in small steps</td></tr></tbody></table></div>
+  </details>
+  </div>
+</details>
+
+<details class="sec" id="help" open>
+  <summary class="sh"><span class="n">?</span><h2>Stuck?</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="secbody">
+  <table class="stack">
+    <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>A command is missing</td><td><code>copilot update</code>, then restart</td></tr>
+      <tr><td>Jira not working</td><td>Run the Connect Jira command again (step 5), then <code>/mcp</code> in <code>copilot</code> and sign in</td></tr>
+      <tr><td>Agent can't open a PR</td><td><code>gh auth status</code>. If logged out, <code>gh auth login</code></td></tr>
+      <tr><td>Slow on a big rename</td><td>Effort Low. Ask it to write one command that does it all, then run it.</td></tr>
+      <tr><td>Answers are off</td><td>Did it read the ticket and comments? Add what it missed to the context files.</td></tr>
+      <tr><td>Copilot fails inside a container</td><td>Open the chat on your normal machine instead</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Questions? Ask Ali Alfredji.</p>
+  </div>
+</details>
+
+</div>
+<script>
+{
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const guess=/Win/i.test(navigator.userAgent)?'win':/Linux/i.test(navigator.userAgent)?'linux':'mac';
+  function setOS(os){document.body.dataset.os=os;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.os===os));store.set('setup-os',os)}
+  document.querySelectorAll('.tabs button').forEach(b=>{b.setAttribute('role','tab');b.addEventListener('click',()=>setOS(b.dataset.os))});
+  setOS(store.get('setup-os')||guess);
+
+  document.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',()=>{const d=document.querySelector(a.getAttribute('href'));if(d)d.open=true}));
+  document.querySelectorAll('.term').forEach(t=>{
+    const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';
+    b.addEventListener('click',async()=>{
+      const txt=[...t.childNodes].filter(n=>n!==b).map(n=>n.nodeType===3?n.textContent:(n.classList&&n.classList.contains('c')?'':n.textContent)).join('').trim();
+      try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
+      setTimeout(()=>b.textContent='Copy',1600);
+    });
+    t.appendChild(b);
+  });
+}
+</script>
+</body>
+</html>

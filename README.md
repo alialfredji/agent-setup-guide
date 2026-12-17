@@ -1,6 +1,6 @@
 # Agent setup for the team
 
-**👉 Open the guide: https://alialfredji.github.io/agent-setup-guide/**
+**Open the guide: https://alialfredji.github.io/agent-setup-guide/**
 
 A step-by-step guide to working with GitHub Copilot agents. Same setup for every developer on the team, in about 15 minutes.
 

@@ -103,7 +103,7 @@ body[data-os=mac] [data-os-panel=mac],body[data-os=win] [data-os-panel=win],body
       <div class="card" style="background:var(--offset)"><div class="k">GitHub Copilot app</div><p>A desktop app just for agent work. <a href="https://github.com/github/app/releases/latest">Download</a></p></div>
       <div class="card" style="background:var(--offset)"><div class="k">Terminal</div><p>Copilot in your terminal. Install it in step 4.</p></div>
     </div>
-    <p class="check">Sign in with your IKEA GitHub account when it asks.</p>
+    <p class="check">Sign in with your company GitHub account when it asks.</p>
   </div>
 
   <div class="step">
@@ -358,13 +358,13 @@ When asked to review, follow docs/review.md.</div><p class="check">Write your ru
     </details>
 
     <h3>Add your team's knowledge</h3>
-    <p>Use the <a href="https://github.com/Inter-IKEA-Digital/octo-ai/pull/32">context builder skill</a> <span class="rec">Recommended</span>.</p>
+    <p>Use a context builder skill <span class="rec">Recommended</span>.</p>
     <p>It reads your repo, Jira and Confluence. Then it asks the team questions about conventions, domain knowledge, best practices and ways of working. It writes the context files and opens a PR for you to review.</p>
-    <p>It lives in <a href="https://github.com/Inter-IKEA-Digital/octo-ai">Octo AI</a>, together with other shared agent tools.</p>
+    <p>Ask your platform team if your company has one, together with other shared agent tools. No shared one yet? Make it as a skill, see section 6.</p>
 
     <h3>Keep them fresh</h3>
     <p>Agent got a file, word or pattern wrong? Add the missing fact in the same PR.</p>
-    <p>Once a month, run the context builder's audit. It reads recent commits and opens a PR with updates.</p>
+    <p>Once a month, ask the agent to check the context files against recent commits and open a PR with updates.</p>
   </div>
 </details>
 
@@ -378,7 +378,7 @@ When asked to review, follow docs/review.md.</div><p class="check">Write your ru
 
     <h3>Install one</h3>
     <div class="term">npx skills add &lt;GitHub link to the skill&gt;</div>
-    <p>Find skills on <a href="https://skills.sh">skills.sh</a>, in <a href="https://github.com/Inter-IKEA-Digital/octo-ai">Octo AI</a>, or search with <code>npx skills find &lt;words&gt;</code>.</p>
+    <p>Find skills on <a href="https://skills.sh">skills.sh</a>, in your company's shared skills repo, or search with <code>npx skills find &lt;words&gt;</code>.</p>
     <p>It asks where to put it:<br><b>Project</b> <span class="rec">Recommended</span>: in the repo's <code>.agents/skills/</code>. The whole team gets it.<br><b>Global</b>: in <code>~/.agents/skills/</code>. Just you, in every project.</p>
     <p>Skills don't update by themselves. Run <code>npx skills update</code> now and then.</p>
 

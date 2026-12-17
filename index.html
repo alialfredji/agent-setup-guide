@@ -60,8 +60,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
     <a href="#settings"><span class="n">2</span><span class="t">Model, effort, modes, permissions</span><span class="d">What to pick and when</span></a>
     <a href="#loop"><span class="n">3</span><span class="t">Ticket to pull request</span><span class="d">Prompts to copy</span></a>
     <a href="#commands"><span class="n">4</span><span class="t">Copilot's built-in commands</span><span class="d">Type / to use them</span></a>
-    <a href="#project"><span class="n">5</span><span class="t">Set up your project</span><span class="d">Context files and skills</span></a>
-    <a href="#help"><span class="n">?</span><span class="t">Stuck?</span><span class="d">Common fixes</span></a>
+    <a href="#context"><span class="n">5</span><span class="t">Context files</span><span class="d">Teach the agent your project</span></a>
+    <a href="#skills"><span class="n">6</span><span class="t">Agent skills</span><span class="d">Teach the agent your team's tasks</span></a>
   </nav>
 </header>
 
@@ -145,7 +145,7 @@ copilot</div>
   <div class="step">
     <div class="head"><h4>6. Starter skills</h4><span>Optional. One line installs all 3</span></div>
     <div class="term">npx skills add https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me -g -y &amp;&amp; npx skills add https://github.com/anthropics/skills --skill skill-creator -g -y &amp;&amp; npx skills add https://github.com/vercel-labs/skills --skill find-skills -g -y</div>
-    <p class="check">Installs grill-me, skill-creator and find-skills. What skills are: section 5.</p>
+    <p class="check">Installs grill-me, skill-creator and find-skills. What skills are: section 6.</p>
   </div>
   </div>
 </details>
@@ -175,12 +175,12 @@ tr.r td{background:light-dark(#fff8d6,#2e2a14)}
   <p class="small">Agent changes files and runs commands for you. Ask only answers questions. Pick Agent.</p>
 
   <h3>Model</h3>
-  <p class="small">The AI doing the work. Bigger ones are smarter, slower and cost more. Pick any provider you like.</p>
+  <p class="small">The AI doing the work. Bigger ones are smarter, slower and cost more.<br>For everyday work use Sonnet 5.5. Need more power? Switch to Opus 5.5.</p>
   <table class="stack">
     <thead><tr><th>You want to</th><th>Claude</th><th>GPT</th><th>Gemini</th><th>Effort</th></tr></thead>
     <tbody>
       <tr><td>Not choose at all</td><td colspan="3">Auto (Copilot Fusion) picks for you</td><td>It decides</td></tr>
-      <tr class="r"><td>Work on a normal ticket <span class="rec">Recommended</span></td><td>Sonnet 5.5</td><td>GPT-6.2 Sol</td><td>Gemini 4 Neon</td><td>Medium</td></tr>
+      <tr class="r"><td>Work on a normal ticket</td><td>Sonnet 5.5 <span class="rec">Recommended</span></td><td>GPT-6.2 Sol</td><td>Gemini 4 Neon</td><td>Medium</td></tr>
       <tr><td>Plan, hard bug, long task</td><td>Opus 5.5</td><td>GPT-6.3 Astra</td><td>Gemini 4 Carbon</td><td>Medium, High if it missed</td></tr>
       <tr><td>Find files, explain code</td><td>Haiku 5.5</td><td>GPT-6 Luna</td><td>Gemini 4 Hydrogen</td><td>Low</td></tr>
     </tbody>
@@ -283,7 +283,7 @@ In the PR: what changed, why, how it was tested, the Jira link, and which parts 
   </table>
   <h3>In VS Code chat</h3>
   <p class="small"><code>/explain</code>, <code>/fix</code> and <code>/tests</code> work on the code you've selected.</p>
-  <p class="small">Missing one? Run <code>copilot update</code>. Want your own? Those are skills, see section 5.</p>
+  <p class="small">Missing one? Run <code>copilot update</code>. Want your own? Those are skills, see section 6.</p>
   </div>
 </details>
 
@@ -308,40 +308,32 @@ details[open]>summary .chev{transform:rotate(180deg)}
 @media(max-width:680px){.path{grid-template-columns:1fr}}
 </style>
 
-<details class="sec" id="project" open>
-  <summary class="sh"><span class="n">5</span><h2>Set up your project</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+<details class="sec" id="context" open>
+  <summary class="sh"><span class="n">5</span><h2>Context files</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
   <div class="secbody prose">
-    <p>Two things make the agent good in your repo.</p>
-    <p><b>Context files</b> tell it what your project is.<br><b>Skills</b> tell it how your team does a task.</p>
+    <h3>What they are</h3>
+    <p>A context file is a note in your repo that the agent reads before every task.</p>
+    <p>The main one is <code>AGENTS.md</code> in the root of the repo. Copilot finds it on its own.</p>
+    <p>Without it, the agent guesses. With it, the agent knows your project, your words and your way of working. It starts to feel like a teammate, not a stranger.</p>
 
-    <h3>Context files</h3>
-    <p>The agent reads <code>AGENTS.md</code> in your repo before every task.</p>
-    <p>It explains what the project is, the words your team uses, and how the parts fit together. The better it is, the fewer wrong guesses.</p>
+    <h3>What goes in</h3>
+    <p><b>How to work here:</b> use the GitHub CLI, read tickets in Jira, follow our review rules.<br><b>Your project:</b> what it does, the main parts, how they fit together.<br><b>Your team:</b> conventions, domain words, best practices, ways of working.</p>
 
-    <h4>Create them</h4>
-    <p><b>Quick way:</b> start a new session and paste this.</p>
-    <div class="term">Help me set up context files for this repo. Read the code, then ask me about anything you can't find.</div>
-    <p><b>Thorough way</b> <span class="rec">Recommended</span><b>:</b> use the <a href="https://github.com/Inter-IKEA-Digital/octo-ai/pull/32">context builder skill</a>.<br>It reads the repo, Jira and Confluence, asks the team questions, writes the files and opens a PR.</p>
-
-    <h4>Keep them fresh</h4>
-    <p>Agent used the wrong file, term or pattern? Add the missing fact in the same PR.</p>
-    <p>Once a month, the context builder's audit reads recent commits and opens a PR with updates. You just review it.</p>
-
-    <h4>Blocks to add</h4>
-    <p>Paste these into <code>AGENTS.md</code>. Change the parts in &lt; &gt;.</p>
-  <details class="copyblock">
-    <summary><span class="t"><b>GitHub</b><span>Branches, PRs, commits</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="in"><div class="term">## GitHub
+    <h3>Start with the basics</h3>
+    <p>Create <code>AGENTS.md</code> in your repo and paste in the blocks you need. Change the parts in &lt; &gt;.</p>
+    <details class="copyblock">
+      <summary><span class="t"><b>GitHub</b><span>Branches, PRs, commits</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="in"><div class="term">## GitHub
 - Use the gh CLI for all GitHub work. Don't send me to the browser.
 - Never push to main or master. Always work on a branch.
 - Before a new task: pull the latest main, then branch.
 - Branch name: &lt;type&gt;/&lt;TICKET-KEY&gt;-&lt;short-name&gt;
 - PR body: what changed, why, how tested, Jira link, which parts AI wrote.
 - Commit messages start with feat:, fix:, chore:, docs:, refactor: or test:</div></div>
-  </details>
-  <details class="copyblock">
-    <summary><span class="t"><b>Jira</b><span>How to read tickets and search</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="in"><div class="term">## Jira
+    </details>
+    <details class="copyblock">
+      <summary><span class="t"><b>Jira</b><span>How to read tickets and search</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="in"><div class="term">## Jira
 - Use the Atlassian connection for anything in Jira or Confluence. Don't ask me to paste tickets.
 - Search Jira when I mention a ticket, bug or feature you don't know.
 
@@ -358,32 +350,47 @@ Searching:
 - By text: project = &lt;KEY&gt; AND text ~ "&lt;words&gt;"
 
 Read only. Ask me before you comment, change status or create a ticket.</div></div>
-  </details>
-  <details class="copyblock">
-    <summary><span class="t"><b>Reviews</b><span>Point it to your team's rules</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="in"><div class="term">## Reviews
+    </details>
+    <details class="copyblock">
+      <summary><span class="t"><b>Reviews</b><span>Point it to your team's rules</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="in"><div class="term">## Reviews
 When asked to review, follow docs/review.md.</div><p class="check">Write your rules in <code>docs/review.md</code>: naming, no duplicated code, style. Then <code>/review</code> follows them.</p></div>
-  </details>
+    </details>
 
-    <h3>Skills</h3>
-    <p>A skill is a short instruction file that teaches the agent one job your way.</p>
-    <p>For example "write our kind of PR description". You run it by typing <code>/</code> and its name.</p>
+    <h3>Add your team's knowledge</h3>
+    <p>Use the <a href="https://github.com/Inter-IKEA-Digital/octo-ai/pull/32">context builder skill</a> <span class="rec">Recommended</span>.</p>
+    <p>It reads your repo, Jira and Confluence. Then it asks the team questions about conventions, domain knowledge, best practices and ways of working. It writes the context files and opens a PR for you to review.</p>
+    <p>It lives in <a href="https://github.com/Inter-IKEA-Digital/octo-ai">Octo AI</a>, together with other shared agent tools.</p>
 
-    <h4>Add a skill someone made</h4>
+    <h3>Keep them fresh</h3>
+    <p>Agent got a file, word or pattern wrong? Add the missing fact in the same PR.</p>
+    <p>Once a month, run the context builder's audit. It reads recent commits and opens a PR with updates.</p>
+  </div>
+</details>
+
+<details class="sec" id="skills" open>
+  <summary class="sh"><span class="n">6</span><h2>Agent skills</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="secbody prose">
+    <h3>What they are</h3>
+    <p>Context files tell the agent what your project is. Skills tell it <b>how to do a task</b>.</p>
+    <p>A skill is a short instruction file for one job, like "write our kind of PR description" or "review against our rules".</p>
+    <p>You run it by typing <code>/</code> and its name. The agent can also pick it on its own when it fits.</p>
+
+    <h3>Install one</h3>
     <div class="term">npx skills add &lt;GitHub link to the skill&gt;</div>
-    <p>Find skills on <a href="https://skills.sh">skills.sh</a>, or search with <code>npx skills find &lt;words&gt;</code>.</p>
+    <p>Find skills on <a href="https://skills.sh">skills.sh</a>, in <a href="https://github.com/Inter-IKEA-Digital/octo-ai">Octo AI</a>, or search with <code>npx skills find &lt;words&gt;</code>.</p>
     <p>It asks where to put it:<br><b>Project</b> <span class="rec">Recommended</span>: in the repo's <code>.agents/skills/</code>. The whole team gets it.<br><b>Global</b>: in <code>~/.agents/skills/</code>. Just you, in every project.</p>
     <p>Skills don't update by themselves. Run <code>npx skills update</code> now and then.</p>
 
-    <h4>Make your own</h4>
+    <h3>Make your own</h3>
     <p>Let the agent write it with you. Start a new session and type:</p>
     <div class="term">/grill-me I want a skill that &lt;does what&gt;. Ask me what you need to know.</div>
     <p>Answer its questions. When it understands, say:</p>
     <div class="term">Create the skill in .agents/skills/. Then test it with 3 real questions.</div>
     <p>To share it, commit the folder and open a PR.</p>
-  <details class="copyblock">
-    <summary><span class="t"><b>What a skill file looks like</b><span>One folder, one file</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="in"><div class="term"><span class="c"># .agents/skills/pr-description/SKILL.md</span>
+    <details class="copyblock">
+      <summary><span class="t"><b>What a skill file looks like</b><span>One folder, one file</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="in"><div class="term"><span class="c"># .agents/skills/pr-description/SKILL.md</span>
 ---
 name: pr-description
 description: Write a PR description. Use when opening or updating a pull request.
@@ -393,31 +400,15 @@ Write the PR body with 4 short parts:
 2. Why (link the Jira ticket)
 3. How it was tested (1 line)
 4. What the reviewer should check</div><p class="check"><b>name</b> is what you type after <code>/</code>.<br><b>description</b> tells the agent when to use it. Start it with "Use when…".<br>Below that, write the steps like you would for a new teammate.</p></div>
-  </details>
-  <details class="copyblock">
-    <summary><span class="t"><b>Good ones to start with</b><span>5 skills</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="in"><table class="stack"><thead><tr><th>Skill</th><th>Why</th></tr></thead><tbody><tr><td>grill-me</td><td>Asks you questions until the task is clear</td></tr><tr><td>grill-with-docs</td><td>Same, and writes down terms and decisions in the repo</td></tr><tr><td>skill-creator</td><td>Helps you write new skills</td></tr><tr><td>find-skills</td><td>Finds a skill when you need one</td></tr><tr><td>tdd</td><td>Writes the test first, then the code, in small steps</td></tr></tbody></table></div>
-  </details>
+    </details>
+    <details class="copyblock">
+      <summary><span class="t"><b>Good ones to start with</b><span>5 skills</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="in"><table class="stack"><thead><tr><th>Skill</th><th>Why</th></tr></thead><tbody><tr><td>grill-me</td><td>Asks you questions until the task is clear</td></tr><tr><td>grill-with-docs</td><td>Same, and writes down terms and decisions in the repo</td></tr><tr><td>skill-creator</td><td>Helps you write new skills</td></tr><tr><td>find-skills</td><td>Finds a skill when you need one</td></tr><tr><td>tdd</td><td>Writes the test first, then the code, in small steps</td></tr></tbody></table></div>
+    </details>
   </div>
 </details>
 
-<details class="sec" id="help" open>
-  <summary class="sh"><span class="n">?</span><h2>Stuck?</h2><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-  <div class="secbody">
-  <table class="stack">
-    <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
-    <tbody>
-      <tr><td>A command is missing</td><td><code>copilot update</code>, then restart</td></tr>
-      <tr><td>Jira not working</td><td>Run the Connect Jira command again (step 5), then <code>/mcp</code> in <code>copilot</code> and sign in</td></tr>
-      <tr><td>Agent can't open a PR</td><td><code>gh auth status</code>. If logged out, <code>gh auth login</code></td></tr>
-      <tr><td>Slow on a big rename</td><td>Effort Low. Ask it to write one command that does it all, then run it.</td></tr>
-      <tr><td>Answers are off</td><td>Did it read the ticket and comments? Add what it missed to the context files.</td></tr>
-      <tr><td>Copilot fails inside a container</td><td>Open the chat on your normal machine instead</td></tr>
-    </tbody>
-  </table>
-  <p class="small">Questions? Ask Ali Alfredji.</p>
-  </div>
-</details>
+
 
 </div>
 <script>
